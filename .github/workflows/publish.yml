@@ -60,7 +60,7 @@ jobs:
           OWNER="${REPOSITORY%%/*}"
           REPO="${REPOSITORY#*/}"
           cat > public/fedora-rpm-repo.repo <<EOF
-          [community-rpms]
+          [fedora-rpm-repo]
           name=Community RPM repository
           baseurl=https://${OWNER}.github.io/${REPO}/fedora/\$basearch/
           enabled=1
