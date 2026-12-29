@@ -11,6 +11,12 @@
       "repo": "tangency-labs/pcbcraft",
       "include_prereleases": false,
       "asset_regex": "^pcbcraft-.*-linux-(?P<arch>x86_64)\\.rpm$"
+    },
+    {
+      "name": "fieldcraft",
+      "repo": "tangency-labs/fieldcraft",
+      "include_prereleases": false,
+      "asset_regex": "^fieldcraft-.*\\.(?P<arch>x86_64)\\.rpm$"
     }
   ]
 }
