@@ -83,7 +83,7 @@ jobs:
           <title>Community Fedora RPM repository</title>
           <h1>Community Fedora RPM repository</h1>
           <p>Fedora DNF repository generated from upstream GitHub Releases.</p>
-          <p><a href="solidcraft.repo">Download the DNF repository configuration</a></p>
+          <p><a href="fedora-rpm-repo.repo">Download the DNF repository configuration</a></p>
           <p>Repository: <code>https://\${OWNER}.github.io/\${REPO}/fedora/\$basearch/</code></p>
           <p>Packages are redistributed from their respective upstream projects.</p>
           </html>
