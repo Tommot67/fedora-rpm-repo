@@ -12,6 +12,7 @@ The repository currently tracks:
 | --- | --- | --- | --- |
 | SolidCraft | [`tangency-labs/solidcraft`](https://github.com/tangency-labs/solidcraft) | Latest stable release | `x86_64`, `aarch64` |
 | PCBCraft | [`tangency-labs/pcbcraft`](https://github.com/tangency-labs/pcbcraft) | Latest stable release | `x86_64` |
+| FieldCraft | [`tangency-labs/fieldcraft`](https://github.com/tangency-labs/fieldcraft) | Latest stable release | `x86_64` |
 
 Only RPM assets matching the expression configured for a source are imported. The actual installable package name is the RPM's package name; it may differ from the GitHub project name. Architectures shown above describe the upstream RPM assets currently targeted by this repository and may change as upstream releases evolve.
 
@@ -28,34 +29,35 @@ sudo curl -fsSL \
   https://tommot67.github.io/fedora-rpm-repo/fedora-rpm-repo.repo \
   -o /etc/yum.repos.d/fedora-rpm-repo.repo
 
-sudo dnf clean all
-sudo dnf makecache --refresh
+sudo dnf5 clean all
+sudo dnf5 makecache --refresh
 ```
 
 Install SolidCraft or PCBCraft:
 
 ```bash
-sudo dnf install solidcraft
-sudo dnf install pcbcraft
+sudo dnf5 install solidcraft
+sudo dnf5 install pcbcraft
+sudo dnf5 install fieldcraft
 ```
 
 Search for packages provided by this repository:
 
 ```bash
-dnf repoquery --repo fedora-rpm-repo
+dnf5 --repo=fedora-rpm-repo repoquery
 ```
 
 Update installed packages:
 
 ```bash
-sudo dnf upgrade --refresh
+sudo dnf5 upgrade --refresh
 ```
 
 Remove the repository configuration to stop using this repository:
 
 ```bash
 sudo rm /etc/yum.repos.d/fedora-rpm-repo.repo
-sudo dnf clean all
+sudo dnf5 clean all
 ```
 
 Removing the repository configuration does not uninstall packages already installed from it.
@@ -82,6 +84,12 @@ Example:
       "asset_regex": "^pcbcraft-.*-linux-(?P<arch>x86_64)\\.rpm$"
     },
     {
+      "name": "fieldcraft",
+      "repo": "tangency-labs/fieldcraft",
+      "include_prereleases": false,
+      "asset_regex": "^fieldcraft-.*\\.(?P<arch>x86_64)\\.rpm$"
+    },
+    {
       "name": "example-app",
       "repo": "OWNER/REPOSITORY",
       "include_prereleases": false,
@@ -91,7 +99,7 @@ Example:
 }
 ```
 
-The PCBCraft expression above targets Linux RPM assets whose filenames follow the `pcbcraft-<version>-linux-x86_64.rpm` pattern. Always check the exact filenames attached to the upstream project's Releases before adding or changing a filter.
+The PCBCraft expression above targets Linux RPM assets whose filenames follow the `pcbcraft-<version>-linux-x86_64.rpm` pattern. The FieldCraft expression targets assets such as `fieldcraft-0.11.0.x86_64.rpm`. FieldCraft currently publishes its RPM for `x86_64` only. Always check the exact filenames attached to the upstream project's Releases before adding or changing a filter.
 
 Configuration fields:
 
