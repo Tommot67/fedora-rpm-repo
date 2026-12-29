@@ -1,0 +1,99 @@
+name: Sync RPM repository
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "sources.json"
+      - "scripts/**"
+      - ".github/workflows/publish.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Install RPM repository tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y createrepo-c rpm
+
+      - name: Synchronize upstream Releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/sync_releases.py
+
+      - name: Generate DNF metadata
+        run: |
+          set -euo pipefail
+          find public/fedora -mindepth 1 -maxdepth 1 -type d | while read -r dir; do
+            if compgen -G "$dir/*.rpm" > /dev/null; then
+              if [ -f "$dir/repodata/repomd.xml" ]; then
+                createrepo_c --update "$dir"
+              else
+                createrepo_c "$dir"
+              fi
+            fi
+          done
+
+      - name: Create DNF repository configuration
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          OWNER="${REPOSITORY%%/*}"
+          REPO="${REPOSITORY#*/}"
+          cat > public/solidcraft.repo <<EOF
+          [community-rpms]
+          name=Community RPM repository
+          baseurl=https://${OWNER}.github.io/${REPO}/fedora/\$basearch/
+          enabled=1
+          gpgcheck=0
+          repo_gpgcheck=0
+          metadata_expire=6h
+          EOF
+
+      - name: Create landing page
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          OWNER="${REPOSITORY%%/*}"
+          REPO="${REPOSITORY#*/}"
+          cat > public/index.html <<EOF
+          <!doctype html>
+          <html lang="en">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Community Fedora RPM repository</title>
+          <h1>Community Fedora RPM repository</h1>
+          <p>Fedora DNF repository generated from upstream GitHub Releases.</p>
+          <p><a href="solidcraft.repo">Download the DNF repository configuration</a></p>
+          <p>Repository: <code>https://\${OWNER}.github.io/\${REPO}/fedora/\$basearch/</code></p>
+          <p>Packages are redistributed from their respective upstream projects.</p>
+          </html>
+          EOF
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

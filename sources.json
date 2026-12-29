@@ -1,0 +1,10 @@
+{
+  "sources": [
+    {
+      "name": "solidcraft",
+      "repo": "tangency-labs/solidcraft",
+      "include_prereleases": false,
+      "asset_regex": "^solidcraft.*linux.*(?P<arch>x86_64|aarch64).*\\.rpm$"
+    }
+  ]
+}
