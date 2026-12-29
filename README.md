@@ -1,8 +1,8 @@
 # Community Fedora RPM Repository
 
-A small, community-maintained RPM repository for Fedora. Packages are collected from upstream GitHub Releases, indexed with `createrepo_c`, and published as a static DNF repository through GitHub Pages.
+A community-maintained RPM repository for Fedora. Packages are collected from upstream GitHub Releases, indexed with `createrepo_c`, and published as a static DNF repository through GitHub Pages.
 
-This repository is **not affiliated with, endorsed by, or operated by the upstream software projects**. It republishes selected assets from their public GitHub Releases. See [Security and trust](#security-and-trust) and [Redistribution](#redistribution) before using it.
+This repository is **not affiliated with, endorsed by, or operated by the upstream software projects**. It republishes selected assets from their public GitHub Releases. See [Security and trust](#security-and-trust) and [Redistribution and trademarks](#redistribution-and-trademarks) before using it.
 
 ## Available packages
 
@@ -11,36 +11,38 @@ The repository currently tracks:
 | Project | Upstream repository | Release channel | Architectures |
 | --- | --- | --- | --- |
 | SolidCraft | [`tangency-labs/solidcraft`](https://github.com/tangency-labs/solidcraft) | Latest stable release | `x86_64`, `aarch64` |
+| PCBCraft | [`tangency-labs/pcbcraft`](https://github.com/tangency-labs/pcbcraft) | Latest stable release | `x86_64` |
 
-Only RPM assets matching the expression configured for a source are imported. The actual installable package name is the RPM's package name; it may differ from the GitHub project name.
+Only RPM assets matching the expression configured for a source are imported. The actual installable package name is the RPM's package name; it may differ from the GitHub project name. Architectures shown above describe the upstream RPM assets currently targeted by this repository and may change as upstream releases evolve.
 
 ## Install on Fedora
 
-The repository configuration is published at:
+A single generic DNF configuration provides access to all packages in this repository:
 
-`https://tommot67.github.io/fedora-rpm-repo/fedora-rpm-repo.repo `
+`https://tommot67.github.io/fedora-rpm-repo/fedora-rpm-repo.repo`
 
 Install it with:
 
 ```bash
 sudo curl -fsSL \
-  https://tommot67.github.io/fedora-rpm-repo/fedora-rpm-repo.repo  \
-  -o /etc/yum.repos.d/community-rpms.repo
+  https://tommot67.github.io/fedora-rpm-repo/fedora-rpm-repo.repo \
+  -o /etc/yum.repos.d/fedora-rpm-repo.repo
 
 sudo dnf clean all
 sudo dnf makecache --refresh
 ```
 
-Install SolidCraft:
+Install SolidCraft or PCBCraft:
 
 ```bash
 sudo dnf install solidcraft
+sudo dnf install pcbcraft
 ```
 
 Search for packages provided by this repository:
 
 ```bash
-dnf repoquery --repo community-rpms
+dnf repoquery --repo fedora-rpm-repo
 ```
 
 Update installed packages:
@@ -52,9 +54,11 @@ sudo dnf upgrade --refresh
 Remove the repository configuration to stop using this repository:
 
 ```bash
-sudo rm /etc/yum.repos.d/community-rpms.repo
+sudo rm /etc/yum.repos.d/fedora-rpm-repo.repo
 sudo dnf clean all
 ```
+
+Removing the repository configuration does not uninstall packages already installed from it.
 
 ## Add another upstream project
 
@@ -72,6 +76,12 @@ Example:
       "asset_regex": "^solidcraft.*linux.*(?P<arch>x86_64|aarch64).*\\.rpm$"
     },
     {
+      "name": "pcbcraft",
+      "repo": "tangency-labs/pcbcraft",
+      "include_prereleases": false,
+      "asset_regex": "^pcbcraft-.*-linux-(?P<arch>x86_64)\\.rpm$"
+    },
+    {
       "name": "example-app",
       "repo": "OWNER/REPOSITORY",
       "include_prereleases": false,
@@ -80,6 +90,8 @@ Example:
   ]
 }
 ```
+
+The PCBCraft expression above targets Linux RPM assets whose filenames follow the `pcbcraft-<version>-linux-x86_64.rpm` pattern. Always check the exact filenames attached to the upstream project's Releases before adding or changing a filter.
 
 Configuration fields:
 
@@ -96,7 +108,7 @@ After editing `sources.json`, commit and push the change:
 
 ```bash
 git add sources.json
-git commit -m "Add example-app RPM source"
+git commit -m "Add or update RPM source"
 git push
 ```
 
@@ -110,7 +122,7 @@ The GitHub Actions workflow in [`.github/workflows/publish.yml`](.github/workflo
 
 1. Checks the configured upstream repositories through the GitHub Releases API.
 2. Selects the latest stable release by default, or the latest non-draft release when prereleases are enabled.
-3. Downloads matching RPM assets for `x86_64` and `aarch64`.
+3. Downloads matching RPM assets for `x86_64` and `aarch64` when available and configured.
 4. Checks the SHA-256 digest when GitHub provides an asset digest.
 5. Reads the RPM metadata and checks that the RPM architecture matches the architecture selected from its filename.
 6. Replaces the previously mirrored build of the same RPM package and architecture.
@@ -137,7 +149,7 @@ DNF uses `$basearch` in the repository configuration to select the matching path
 
 This repository is provided on an **as-is** basis. Installing third-party RPMs gives those packages the privileges of software installed on your system. Review upstream projects and their release practices before installing packages.
 
-The generated DNF configuration currently uses `gpgcheck=0` and `repo_gpgcheck=0` because the tracked SolidCraft RPM builds are not signed with a repository key trusted by this project. The workflow checks GitHub's SHA-256 asset digest when available, but a checksum is an integrity check, **not a publisher signature**. It does not independently prove who built or authorized a package.
+The generated DNF configuration currently uses `gpgcheck=0` and `repo_gpgcheck=0` because the mirrored RPM builds are not signed with a repository key trusted by this project. The workflow checks GitHub's SHA-256 asset digest when available, but a checksum is an integrity check, **not a publisher signature**. It does not independently prove who built or authorized a package.
 
 Do not treat this repository as a cryptographically authenticated software supply chain. A future signing setup should sign both RPM packages and repository metadata, publish the public key, and enable the corresponding DNF checks before `gpgcheck` is turned on.
 
