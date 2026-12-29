@@ -5,6 +5,12 @@
       "repo": "tangency-labs/solidcraft",
       "include_prereleases": false,
       "asset_regex": "^solidcraft.*linux.*(?P<arch>x86_64|aarch64).*\\.rpm$"
+    },
+    {
+      "name": "pcbcraft",
+      "repo": "tangency-labs/pcbcraft",
+      "include_prereleases": false,
+      "asset_regex": "^pcbcraft-.*-linux-(?P<arch>x86_64)\\.rpm$"
     }
   ]
 }
