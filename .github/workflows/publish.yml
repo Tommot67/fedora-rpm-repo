@@ -2,7 +2,7 @@ name: Sync RPM repository
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "0 */3 * * *"
   workflow_dispatch:
   push:
     branches: [main]
