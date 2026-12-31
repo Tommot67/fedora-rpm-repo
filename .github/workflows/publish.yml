@@ -2,7 +2,7 @@ name: Sync RPM repository
 
 on:
   schedule:
-    - cron: "0 */3 * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -17,8 +17,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: rpm-repository-deployment
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
